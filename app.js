@@ -10,7 +10,7 @@
   /* -------------------- i18n -------------------- */
   const I18N = {
     zh: {
-      title_roulette: '轮盘', title_coin: '硬币', title_dice: '骰子', title_magic_ball: '魔力球',
+      title_roulette: '轮盘', title_coin: '硬币', title_dice: '骰子', title_magic_ball: '魔力球', share_invalid: '分享链接无效或格式不受支持',
       title_settings: '设置', name_roulette: '轮盘模式', name_coin: '硬币模式', name_dice: '骰子模式', name_magic_ball: '魔力球',
       description_roulette: '需要做出选择吗？厌倦了投票和专横的朋友？轮盘会帮你做决定！长按中心轮盘可快速填充或清空选项。',
       description_coin: '掷个硬币很容易，却能帮你决定一件事要不要做。只有正面和反面，让硬币替你说话吧！',
@@ -64,7 +64,7 @@
       option_word: '选项', risk: '3 vs 3'
     },
     en: {
-      title_roulette: 'Roulette', title_coin: 'Coin', title_dice: 'Dice', title_magic_ball: 'Magic Ball',
+      title_roulette: 'Roulette', title_coin: 'Coin', title_dice: 'Dice', title_magic_ball: 'Magic Ball', share_invalid: 'This share link is invalid or uses an unsupported format',
       title_settings: 'Settings', name_roulette: 'Roulette mode', name_coin: 'Coin mode', name_dice: 'Dice mode', name_magic_ball: 'Magic Ball',
       description_roulette: 'Do you have to choose something? Are you tired of polls and bossy friends? A roulette will decide for you! Long press the wheel to fill or clear options.',
       description_coin: 'Flipping a coin is easy, but can help you decide between doing something or not. Just heads or tails. Let the coin talk!',
@@ -158,7 +158,57 @@
     } catch { return structuredClone(defaultState); }
   }
 
+  function decodeShareCode(code) {
+    if (!code) return null;
+    const candidates = [code];
+    try { candidates.push(decodeURIComponent(code)); } catch {}
+    try {
+      const normalized = code.replace(/-/g, '+').replace(/_/g, '/');
+      const binary = atob(normalized.padEnd(Math.ceil(normalized.length / 4) * 4, '='));
+      const bytes = Uint8Array.from(binary, ch => ch.charCodeAt(0));
+      candidates.push(new TextDecoder().decode(bytes));
+    } catch {}
+    for (const candidate of candidates) {
+      try {
+        const parsed = JSON.parse(candidate);
+        if (Array.isArray(parsed)) return { options: parsed };
+        if (parsed && typeof parsed === 'object') {
+          if (typeof parsed.data === 'string') {
+            try {
+              const nested = JSON.parse(parsed.data);
+              if (nested && typeof nested === 'object') return nested;
+            } catch {}
+          }
+          return parsed;
+        }
+      } catch {}
+    }
+    return null;
+  }
+
+  function applySharedState(target) {
+    const params = new URLSearchParams(location.search);
+    const code = params.get('sharecode');
+    if (!code) return false;
+    const shared = decodeShareCode(code);
+    if (!shared) {
+      setTimeout(() => toast(t('share_invalid')), 0);
+      return false;
+    }
+    const options = shared.options ?? shared.rouletteOptions ?? shared.items;
+    if (Array.isArray(options)) {
+      target.options = options.filter(item => typeof item === 'string' && item.trim()).slice(0, 30);
+    }
+    const mode = shared.rouletteMode ?? shared.mode;
+    if (mode === 'range' || mode === 'options') target.rouletteMode = mode;
+    if (shared.rangeMin !== undefined || shared.min !== undefined) target.rangeMin = String(shared.rangeMin ?? shared.min ?? '');
+    if (shared.rangeMax !== undefined || shared.max !== undefined) target.rangeMax = String(shared.rangeMax ?? shared.max ?? '');
+    target.page = 'roulette';
+    return true;
+  }
+
   const state = loadState();
+  const sharedStateApplied = applySharedState(state);
   const saveState = () => {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch { /* quota */ }
   };
@@ -244,7 +294,7 @@
     document.documentElement.lang = state.settings.language === 'zh' ? 'zh-CN' : 'en';
     document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
     document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
-    document.querySelectorAll('.nav-tab').forEach(el => { el.setAttribute('aria-label', t(`title_${el.dataset.target}`)); });
+    document.querySelectorAll('.nav-tab').forEach(el => { const key = el.dataset.target === 'magic' ? 'title_magic_ball' : `title_${el.dataset.target}`; el.setAttribute('aria-label', t(key)); });
     $('navAction').setAttribute('aria-label', t('title_settings'));
     $('addOptionBtn').setAttribute('aria-label', t('ok'));
     $('clearOptionsBtn').setAttribute('aria-label', t('delete_all_roulette'));
@@ -883,13 +933,29 @@
     }));
   }
 
+  function encodeShareCode(payload) {
+    const bytes = new TextEncoder().encode(JSON.stringify(payload));
+    let binary = '';
+    bytes.forEach(byte => { binary += String.fromCharCode(byte); });
+    return btoa(binary).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/g, '');
+  }
+
   async function sharePage() {
-    const url = location.href;
+    const url = new URL(location.href);
+    const payload = {
+      version: 1,
+      mode: state.rouletteMode,
+      options: state.options,
+      rangeMin: $('rangeMin').value || state.rangeMin || '',
+      rangeMax: $('rangeMax').value || state.rangeMax || ''
+    };
+    url.searchParams.set('sharecode', encodeShareCode(payload));
+    const shareUrl = url.toString();
     if (navigator.share) {
-      try { await navigator.share({ title: 'Randomix', text: t('share_text'), url }); return; } catch { /* cancelled */ }
+      try { await navigator.share({ title: 'Randomix', text: t('share_text'), url: shareUrl }); return; } catch { /* cancelled or unavailable */ }
     }
-    try { await navigator.clipboard.writeText(url); toast(t('link_copied')); }
-    catch { toast(url, 4000); }
+    try { await navigator.clipboard.writeText(shareUrl); toast(t('link_copied')); }
+    catch { toast(shareUrl, 5000); }
   }
 
   /* -------------------- Shake to launch -------------------- */
