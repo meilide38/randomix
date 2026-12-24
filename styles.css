@@ -468,3 +468,114 @@ body[data-theme="amoled"] .app { --tint: rgba(var(--accent-rgb), .22); --tint-st
   .blob { animation: none; }
   .page, .sheet, .dialog { animation: none; }
 }
+
+
+/* ---------- Polished responsive finish ---------- */
+.app {
+  border: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
+}
+@media (max-width: 520px) {
+  .app { border: 0; }
+}
+.blob-layer {
+  inset: 0;
+  contain: paint;
+}
+.page-head {
+  padding-top: clamp(24px, 5vh, 42px);
+}
+.page-head h1 {
+  background: linear-gradient(125deg, var(--accent), color-mix(in srgb, var(--accent) 62%, var(--on-surface)));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-wrap: balance;
+}
+.page-desc {
+  max-width: 34ch;
+  text-wrap: pretty;
+}
+.panel {
+  box-shadow: 0 10px 30px rgba(0,0,0,.055);
+  backdrop-filter: blur(18px) saturate(1.15);
+}
+.setting-card,
+.pill-btn,
+.count-chip,
+.type-btn,
+.choice-chip,
+.seg-btn,
+.icon-btn,
+.nav-action,
+.nav-tab {
+  -webkit-user-select: none;
+  user-select: none;
+}
+.setting-card:has(.setting-row:hover),
+.recent-item:hover {
+  border-color: rgba(var(--accent-rgb), .28);
+}
+:where(button, input, [tabindex]):focus-visible {
+  outline: 3px solid rgba(var(--accent-rgb), .55);
+  outline-offset: 3px;
+}
+button {
+  touch-action: manipulation;
+}
+.nav-pill {
+  gap: 2px;
+  padding: 6px;
+  box-shadow: 0 12px 34px rgba(0,0,0,.14);
+}
+.nav-tab {
+  min-width: 46px;
+  min-height: 46px;
+  justify-content: center;
+}
+.nav-action {
+  box-shadow: 0 12px 28px rgba(var(--accent-rgb), .3);
+}
+.floating-nav {
+  padding-left: max(14px, env(safe-area-inset-left));
+  padding-right: max(14px, env(safe-area-inset-right));
+}
+.snackbar {
+  bottom: calc(92px + env(safe-area-inset-bottom));
+  overflow-wrap: anywhere;
+}
+.sheet {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@media (max-width: 380px) {
+  .pages { padding-left: 16px; padding-right: 16px; }
+  .page-head h1 { font-size: 27px; }
+  .page-desc { font-size: 13px; }
+  .roulette-wheel-btn { width: min(184px, 58vw); height: min(184px, 58vw); }
+  .coin-btn { width: 164px; height: 164px; }
+  .coin-3d { width: 152px; height: 152px; }
+  .ball-btn { width: 144px; height: 144px; }
+  .nav-pill { gap: 0; padding: 4px; }
+  .nav-tab { min-width: 42px; min-height: 44px; padding: 9px 10px; }
+  .nav-tab.active .nav-label { max-width: 72px; }
+  .floating-nav { gap: 8px; }
+  .nav-action { width: 50px; height: 50px; flex-basis: 50px; }
+}
+@media (max-height: 700px) {
+  .page-head { padding-top: 18px; padding-bottom: 10px; }
+  .page-head h1 { margin-bottom: 6px; font-size: 26px; }
+  .stage { padding-top: 12px; gap: 10px; }
+  .coin-stage { gap: 14px; }
+  .roulette-wheel-btn { width: 168px; height: 168px; }
+  .coin-btn { width: 148px; height: 148px; }
+  .coin-3d { width: 140px; height: 140px; }
+  .ball-btn { width: 138px; height: 138px; }
+  .floating-nav { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
