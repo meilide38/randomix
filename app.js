@@ -160,7 +160,7 @@
 
   function decodeShareCode(code) {
     if (!code) return null;
-    const candidates = [code];
+    const candidates = [code, code.replace(/ /g, '+')];
     try { candidates.push(decodeURIComponent(code)); } catch {}
     try {
       const normalized = code.replace(/-/g, '+').replace(/_/g, '/');
