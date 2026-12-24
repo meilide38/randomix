@@ -9,9 +9,9 @@
     <meta name="theme-color" content="#1a1b1e" />
     <meta
       name="description"
-      content="Randomix 网页版 —— 用轮盘、硬币、骰子和魔力球，让随机性替你做决定。"
+      content="Randomix 随机一下：免费、无需安装的随机选择助手。用转盘、硬币、骰子和魔力球，解决今天吃什么、周末去哪等选择难题。"
     />
-    <title>Randomix · 随机实验室</title>
+    <title>Randomix 随机一下｜选择困难，就随机一下</title>
     <link rel="stylesheet" href="styles.css?v=20261224lab1" />
     <link rel="stylesheet" href="lab.css?v=20261224lab1" />
     <link rel="icon" href="assets/mark.svg" type="image/svg+xml" />
@@ -78,6 +78,60 @@
       <main class="pages" id="pages">
         <!-- ========== Roulette ========== -->
         <section class="page" id="page-roulette" data-page="roulette">
+
+        <section class="welcome-hero" aria-labelledby="welcomeTitle">
+          <div class="welcome-copy">
+            <span class="welcome-kicker"><i></i> FREE · INSTANT · PLAYFUL</span>
+            <h1 id="welcomeTitle">随机一下，<br /><em>别纠结了。</em></h1>
+            <p>今天吃什么、周末去哪、聚会怎么玩？<br class="desktop-break" />把选项交给 Randomix，让随机替你揭晓。</p>
+            <div class="welcome-benefits" aria-label="产品特点">
+              <span>免费使用</span><span>无需安装</span><span>打开即玩</span>
+            </div>
+            <div class="welcome-actions">
+              <button class="welcome-primary" id="heroStart" type="button">
+                开始随机选择
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+              </button>
+              <button class="welcome-secondary" id="heroShare" type="button">分享给朋友 ↗</button>
+            </div>
+            <small class="welcome-footnote">支持的设备和浏览器可体验节奏触感反馈。</small>
+          </div>
+          <div class="welcome-art" aria-hidden="true">
+            <div class="welcome-orbit orbit-one"></div>
+            <div class="welcome-orbit orbit-two"></div>
+            <div class="welcome-wheel">
+              <span class="wheel-slice slice-one"></span><span class="wheel-slice slice-two"></span>
+              <span class="wheel-slice slice-three"></span><span class="wheel-slice slice-four"></span>
+              <span class="wheel-center">R</span>
+            </div>
+            <span class="art-note note-top">LET CHANCE IN</span>
+            <span class="art-note note-bottom">01 / RANDOM</span>
+            <span class="art-spark spark-one">✳</span><span class="art-spark spark-two">✦</span>
+          </div>
+        </section>
+
+        <div class="scene-intro">
+          <div><span>从一个场景开始</span><small>START WITH A MOMENT</small></div>
+          <span class="scene-intro-note">选一个，马上开始</span>
+        </div>
+        <div class="scene-grid" aria-label="常用随机场景">
+          <button class="scene-card scene-food" type="button" data-quick="food">
+            <span class="scene-card-icon">⌁</span>
+            <span class="scene-card-copy"><strong>今天吃什么</strong><small>火锅、烤肉、寿司……</small></span>
+            <span class="scene-card-arrow">↗</span>
+          </button>
+          <button class="scene-card scene-party" type="button" data-quick="party">
+            <span class="scene-card-icon">✳</span>
+            <span class="scene-card-copy"><strong>朋友聚会</strong><small>随机一个小游戏或挑战</small></span>
+            <span class="scene-card-arrow">↗</span>
+          </button>
+          <button class="scene-card scene-dice" type="button" data-go-page="dice">
+            <span class="scene-card-icon">⚄</span>
+            <span class="scene-card-copy"><strong>桌游掷骰子</strong><small>D4 到 D20，多种骰型</small></span>
+            <span class="scene-card-arrow">↗</span>
+          </button>
+        </div>
+
           <div class="page-eyebrow">
             <span class="mode-index">01</span> RANDOM EXPERIMENT / ROULETTE<span
               class="live-tag"
