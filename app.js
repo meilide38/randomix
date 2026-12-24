@@ -160,14 +160,16 @@
 
   function decodeShareCode(code) {
     if (!code) return null;
-    const candidates = [code, code.replace(/ /g, '+')];
+    const candidates = [code];
     try { candidates.push(decodeURIComponent(code)); } catch {}
-    try {
-      const normalized = code.replace(/-/g, '+').replace(/_/g, '/');
-      const binary = atob(normalized.padEnd(Math.ceil(normalized.length / 4) * 4, '='));
-      const bytes = Uint8Array.from(binary, ch => ch.charCodeAt(0));
-      candidates.push(new TextDecoder().decode(bytes));
-    } catch {}
+    for (const candidate of [...candidates]) {
+      try {
+        const normalized = candidate.replace(/ /g, '+').replace(/-/g, '+').replace(/_/g, '/');
+        const binary = atob(normalized.padEnd(Math.ceil(normalized.length / 4) * 4, '='));
+        const bytes = Uint8Array.from(binary, ch => ch.charCodeAt(0));
+        candidates.push(new TextDecoder().decode(bytes));
+      } catch {}
+    }
     for (const candidate of candidates) {
       try {
         const parsed = JSON.parse(candidate);
