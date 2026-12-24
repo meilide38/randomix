@@ -2014,11 +2014,32 @@
           weekend: labEn()
             ? ["Hiking", "Movie", "Coffee", "At home", "Museum", "Road trip"]
             : ["徒步", "电影", "咖啡", "宅家", "看展", "短途旅行"],
+          party: labEn()
+            ? ["Truth or dare", "Sing a song", "Tell a story", "Imitate someone", "Choose the next game", "Take a funny photo"]
+            : ["真心话", "大冒险", "唱一首歌", "讲个故事", "模仿一个人", "指定下一轮游戏"],
         };
         restoreOptions(presets[btn.dataset.quick]);
         vibrate("confirm");
       }),
     );
+    document.querySelectorAll("[data-go-page]").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        navigate(btn.dataset.goPage);
+        vibrate("select");
+      }),
+    );
+    $("heroStart").addEventListener("click", () => {
+      const input = $("optionInput");
+      input.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "auto"
+          : "smooth",
+        block: "center",
+      });
+      input.focus({ preventScroll: true });
+      vibrate("select");
+    });
+    $("heroShare").addEventListener("click", sharePage);
     document.addEventListener("click", (e) => {
       if (
         e.target.closest(
