@@ -16,6 +16,28 @@ The main purpose of the app is provide a **random choice** in different ways. Th
 basic personalization options and an introduction, plus a lot of **animated vector drawables**. The
 design is a bit personal, but it mostly follows the guidelines.
 
+## Web Edition (maintained in this fork)
+
+Try the web version here: **[Randomix Web](https://meilide38.github.io/randomix/)**
+
+This fork includes a separately maintained web edition of Randomix. It brings the core random-choice tools to the browser:
+
+- **Roulette** — choose from custom options or a number range.
+- **Coin** — flip a coin.
+- **Dice** — roll different dice types and quantities.
+- **Magic Ball** — get a random answer to a question.
+
+### What this fork changes
+
+The web edition has been updated independently from the original Android app:
+
+- Improved share-code decoding, including compatibility with older shared links and URL-safe Base64 variants.
+- Refined the responsive web layout for phones and smaller screens, including navigation spacing and safe-area handling.
+- Polished visual details such as page headings, panels, shadows, focus indicators and touch interactions.
+- Added reduced-motion handling for visitors who prefer less animation.
+
+**Scope:** These changes apply to the web edition hosted by this fork. The original Android application source and its release packages have not been changed by this web update.
+
 ## Translations (refer to [Crowdin](https://crowdin.com/project/randomix))
 
 | LANGUAGE               |            SPECIAL THANKS |
