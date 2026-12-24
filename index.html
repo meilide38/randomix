@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1a1b1e">
+  <meta name="description" content="Randomix 网页版 —— 用轮盘、硬币、骰子和魔力球，让随机性替你做决定。">
+  <title>Randomix · 让随机来决定</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+
+  <div class="app" id="app">
+    <div class="blob-layer" id="blobLayer" aria-hidden="true">
+      <span class="blob blob-a"></span>
+      <span class="blob blob-b"></span>
+      <span class="blob blob-c"></span>
+    </div>
+
+    <main class="pages" id="pages">
+
+      <!-- ========== Roulette ========== -->
+      <section class="page" id="page-roulette" data-page="roulette">
+        <header class="page-head">
+          <h1 data-i18n="title_roulette">轮盘模式</h1>
+          <p class="page-desc desc" data-i18n="description_roulette">需要做出选择吗？厌倦了投票和专横的朋友？轮盘会帮你做决定！长按中心轮盘可快速填充或清空选项。</p>
+        </header>
+
+        <div class="panel roulette-panel">
+          <div class="segmented" role="tablist" aria-label="轮盘模式">
+            <button class="seg-btn active" data-roulette-mode="options" role="tab" aria-selected="true" data-i18n="roulette_mode_options">选项</button>
+            <button class="seg-btn" data-roulette-mode="range" role="tab" aria-selected="false" data-i18n="range">范围</button>
+          </div>
+
+          <div class="roulette-options-wrap" id="rouletteOptionsWrap">
+            <div class="input-row">
+              <input id="optionInput" class="text-input" type="text" maxlength="60" autocomplete="off" data-i18n-placeholder="insert_roulette_hint" placeholder="输入一个选项……">
+              <button class="icon-btn" id="addOptionBtn" title="添加选项" aria-label="添加选项">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              </button>
+            </div>
+            <div class="chip-row" id="optionChipsRow" hidden>
+              <div class="chips" id="optionChips"></div>
+              <button class="mini-icon-btn" id="clearOptionsBtn" title="删除所有选项" aria-label="删除所有选项">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="range-wrap" id="rouletteRangeWrap" hidden>
+            <div class="range-grid">
+              <label class="range-box">
+                <span class="range-label"><span class="range-arrow">↓</span> <span data-i18n="min">Min</span></span>
+                <input id="rangeMin" class="range-input" type="number" min="0" max="99999" inputmode="numeric" placeholder="1">
+              </label>
+              <span class="range-sep" aria-hidden="true">↕</span>
+              <label class="range-box">
+                <span class="range-label"><span class="range-arrow">↑</span> <span data-i18n="max">Max</span></span>
+                <input id="rangeMax" class="range-input" type="number" min="0" max="99999" inputmode="numeric" placeholder="100">
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage roulette-stage">
+          <button class="roulette-wheel-btn" id="spinBtn" aria-label="转动轮盘">
+            <svg class="wheel-svg" id="wheelSvg" viewBox="0 0 200 200" aria-hidden="true"></svg>
+            <span class="wheel-pointer" aria-hidden="true"></span>
+          </button>
+          <div class="result roulette-result" id="rouletteResult" aria-live="polite"> - - - </div>
+          <div class="stage-hint" data-i18n="spin_roulette">转动轮盘吧！</div>
+        </div>
+
+        <div class="tool-row">
+          <button class="pill-btn" id="recentBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span data-i18n="recent_title">最近的选项组</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ========== Coin ========== -->
+      <section class="page" id="page-coin" data-page="coin" hidden>
+        <header class="page-head">
+          <h1 data-i18n="title_coin">硬币模式</h1>
+          <p class="page-desc desc" data-i18n="description_coin">掷个硬币很容易，却能帮你决定一件事要不要做。只有正面和反面，让硬币替你说话吧！</p>
+        </header>
+
+        <div class="stage coin-stage">
+          <div class="result coin-result" id="coinResult" aria-live="polite"> - - - </div>
+          <button class="coin-btn" id="flipBtn" aria-label="掷硬币">
+            <span class="coin-3d" id="coin3d">
+              <span class="coin-face coin-heads">
+                <svg viewBox="0 0 120 120" aria-hidden="true">
+                  <circle cx="60" cy="60" r="54" fill="currentColor"/>
+                  <circle cx="60" cy="44" r="15" fill="var(--coin-cut)"/>
+                  <path d="M28 90c4-18 17-27 32-27s28 9 32 27c-9 7-20 11-32 11s-23-4-32-11z" fill="var(--coin-cut)"/>
+                </svg>
+              </span>
+              <span class="coin-face coin-tails">
+                <svg viewBox="0 0 120 120" aria-hidden="true">
+                  <circle cx="60" cy="60" r="54" fill="currentColor"/>
+                  <circle cx="60" cy="60" r="40" fill="none" stroke="var(--coin-cut)" stroke-width="4"/>
+                  <path d="M60 28l7 17 18 1-14 11 5 17-16-10-16 10 5-17-14-11 18-1z" fill="var(--coin-cut)"/>
+                </svg>
+              </span>
+            </span>
+          </button>
+          <div class="stage-hint" data-i18n="hint_coin">点击硬币掷一次！</div>
+        </div>
+      </section>
+
+      <!-- ========== Dice ========== -->
+      <section class="page" id="page-dice" data-page="dice" hidden>
+        <header class="page-head">
+          <h1 data-i18n="title_dice">骰子模式</h1>
+          <p class="page-desc desc" data-i18n="description_dice">桌游时的好帮手！可选择 1 到 10 颗骰子，以及不同面数，还有 3 对 3 对战模式。祝你好运！</p>
+        </header>
+
+        <div class="panel dice-panel">
+          <div class="dice-types" id="diceTypes" role="tablist" aria-label="骰子面数">
+            <button class="type-btn" data-dice-type="D4" role="tab" aria-label="D4">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22 20H2Z"/><text x="12" y="17" text-anchor="middle" font-size="7">4</text></svg>
+            </button>
+            <button class="type-btn active" data-dice-type="D6" role="tab" aria-label="D6">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><text x="12" y="16" text-anchor="middle" font-size="8">6</text></svg>
+            </button>
+            <button class="type-btn" data-dice-type="D8" role="tab" aria-label="D8">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 12 12 22 3 12Z"/><text x="12" y="15" text-anchor="middle" font-size="7">8</text></svg>
+            </button>
+            <button class="type-btn" data-dice-type="D10" role="tab" aria-label="D10">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 9 18 20H6L3 9Z"/><text x="12" y="16" text-anchor="middle" font-size="6.5">10</text></svg>
+            </button>
+            <button class="type-btn" data-dice-type="D12" role="tab" aria-label="D12">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 20 6 22 14 17 21H7L2 14 4 6Z"/><text x="12" y="16" text-anchor="middle" font-size="6.5">12</text></svg>
+            </button>
+            <button class="type-btn" data-dice-type="D20" role="tab" aria-label="D20">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 20 6.5 21 16 12 22 3 16 4 6.5Z"/><text x="12" y="15.5" text-anchor="middle" font-size="6.5">20</text></svg>
+            </button>
+          </div>
+          <div class="dice-counts" id="diceCounts"></div>
+        </div>
+
+        <div class="stage dice-stage">
+          <div class="result dice-result" id="diceResult" aria-live="polite"> - - - </div>
+          <button class="dice-display" id="diceThrowBtn" aria-label="掷骰子">
+            <div class="dice-single" id="diceSingle"></div>
+            <div class="risiko-dice" id="risikoDice" hidden></div>
+          </button>
+          <div class="dice-chips" id="diceChips"></div>
+          <div class="stage-hint" data-i18n="hint_dice">点击骰子掷一次！</div>
+        </div>
+      </section>
+
+      <!-- ========== Magic Ball ========== -->
+      <section class="page" id="page-magic" data-page="magic" hidden>
+        <header class="page-head">
+          <h1 data-i18n="title_magic_ball">魔力球</h1>
+          <p class="page-desc desc" data-i18n="description_magic_ball">魔力球会告诉你答案！心里想着一个问题，点一下它，就能得到一个回答。还可以在设置里让它变得粗鲁哦！</p>
+        </header>
+
+        <div class="stage magic-stage">
+          <div class="result magic-result" id="magicResult" aria-live="polite"> - - - </div>
+          <button class="ball-btn" id="shakeBallBtn" aria-label="摇动魔力球">
+            <span class="ball-core">?</span>
+          </button>
+          <button class="pill-btn accent-outline" id="customAnswersBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            <span data-i18n="custom_answers">自定义答案</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ========== Settings ========== -->
+      <section class="page" id="page-settings" data-page="settings" hidden>
+        <header class="page-head">
+          <h1 data-i18n="title_settings">设置</h1>
+        </header>
+
+        <div class="settings-content">
+          <h2 class="group-title"><span class="group-icon">▲●</span> <span data-i18n="app_behavior">应用行为</span></h2>
+          <div class="settings-group" id="behaviorGroup"></div>
+
+          <h2 class="group-title"><span class="group-icon">✦</span> <span data-i18n="customization">自定义</span></h2>
+          <div class="settings-group" id="customGroup"></div>
+
+          <h2 class="group-title"><span class="group-icon">ⓘ</span> <span data-i18n="about_title">关于</span></h2>
+          <div class="settings-group" id="aboutGroup"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ========== Floating navbar ========== -->
+    <nav class="floating-nav" aria-label="主导航">
+      <div class="nav-pill">
+        <button class="nav-tab active" data-target="roulette" aria-label="轮盘">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/></svg>
+          <span class="nav-label" data-i18n="title_roulette">轮盘</span>
+        </button>
+        <button class="nav-tab" data-target="coin" aria-label="硬币">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M9 9h4.5a2 2 0 0 1 0 4H9m0 0h5a2 2 0 0 1 0 4H9V9Z"/></svg>
+          <span class="nav-label" data-i18n="title_coin">硬币</span>
+        </button>
+        <button class="nav-tab" data-target="dice" aria-label="骰子">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor" stroke="none"/></svg>
+          <span class="nav-label" data-i18n="title_dice">骰子</span>
+        </button>
+        <button class="nav-tab" data-target="magic" aria-label="魔力球">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 1 1 4.2 2c-.9.7-1.7 1.2-1.7 2.4"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></svg>
+          <span class="nav-label" data-i18n="title_magic_ball">魔力球</span>
+        </button>
+      </div>
+      <button class="nav-action" id="navAction" aria-label="设置">
+        <svg id="navActionIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
+      </button>
+    </nav>
+
+    <div class="snackbar" id="snackbar" role="status" aria-live="polite"></div>
+  </div>
+
+  <!-- ========== Bottom sheet ========== -->
+  <div class="overlay" id="sheetOverlay" hidden>
+    <div class="sheet" id="sheet" role="dialog" aria-modal="true">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h2 id="sheetTitle"></h2>
+        <button class="mini-icon-btn" id="sheetClose" aria-label="关闭">✕</button>
+      </div>
+      <div class="sheet-body" id="sheetBody"></div>
+    </div>
+  </div>
+
+  <!-- ========== Confirm dialog ========== -->
+  <div class="overlay dialog-overlay" id="dialogOverlay" hidden>
+    <div class="dialog" role="dialog" aria-modal="true">
+      <h3 id="dialogTitle"></h3>
+      <p id="dialogMessage"></p>
+      <div class="dialog-actions">
+        <button class="text-btn" id="dialogCancel" data-i18n="cancel_button">取消</button>
+        <button class="text-btn primary" id="dialogOk" data-i18n="ok">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
